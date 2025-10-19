@@ -3,6 +3,7 @@
 # However, we will use a more powerful and simpler library called requests.
 # This is external library that you may need to install first.
 import requests
+import json
 
 
 def get_data():
@@ -27,31 +28,46 @@ def get_data():
     # To understand the structure of this text, you may want to save it
     # to a file and open it in VS Code or a browser.
     # See the README file for more information.
-    ...
+    data = json.loads(text)
 
     # We need to interpret the text to get values that we can work with.
     # What format is the text in? How can we load the values?
-    return ...
+    return data
 
 def count_earthquakes(data):
     """Get the total number of earthquakes in the response."""
-    return ...
+    return len(data['features'])
 
 
 def get_magnitude(earthquake):
     """Retrive the magnitude of an earthquake item."""
-    return ...
+    return earthquake['properties']['mag']
 
 
 def get_location(earthquake):
     """Retrieve the latitude and longitude of an earthquake item."""
     # There are three coordinates, but we don't care about the third (altitude)
-    return ...
+    coords = earthquake['geometry']['coordinates']
+    latitude, longitude = coords[0], coords[1]
+    return (latitude, longitude)
 
 
 def get_maximum(data):
     """Get the magnitude and location of the strongest earthquake in the data."""
-    ...
+    max_quake=None
+    max_mag=float('-inf')
+
+    for quake in data['features']:
+        mag = get_magnitude(quake)
+        if mag is not None and mag > max_mag:
+            max_mag=mag
+            max_quake=quake
+
+        if max_quake:
+            location =get_location(max_quake)
+            return max_mag, location
+        else:
+            return None, None
 
 
 # With all the above functions defined, we can now call them and get the result
