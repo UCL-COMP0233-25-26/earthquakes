@@ -1,10 +1,30 @@
+# ---
+# jupyter:
+#   jupytext:
+#     cell_metadata_filter: -all
+#     custom_cell_magics: kql
+#     text_representation:
+#       extension: .py
+#       format_name: percent
+#       format_version: '1.3'
+#       jupytext_version: 1.11.2
+#   kernelspec:
+#     display_name: comp0233
+#     language: python
+#     name: python3
+# ---
+
+# %%
 # The Python standard library includes some functionality for communicating
 # over the Internet.
 # However, we will use a more powerful and simpler library called requests.
 # This is external library that you may need to install first.
 import requests
+import json
+import numpy as np
 
 
+# %%
 def get_data():
     # With requests, we can ask the web service for the data.
     # Can you understand the parameters we are passing here?
@@ -31,31 +51,69 @@ def get_data():
 
     # We need to interpret the text to get values that we can work with.
     # What format is the text in? How can we load the values?
-    return ...
+    return json.loads(text)
 
+# %%
 def count_earthquakes(data):
     """Get the total number of earthquakes in the response."""
-    return ...
+    count = 0
+    for feature in data['features']:
+        count += 1
+    return count
 
 
+# %%
 def get_magnitude(earthquake):
     """Retrive the magnitude of an earthquake item."""
-    return ...
+    magnitudes = []
+    for feature in data['features']:
+        mag = feature['properties'].get('mag')
+        if mag is not None:
+            magnitudes.append(mag)
+    return np.array(magnitudes)
 
 
+# %%
 def get_location(earthquake):
     """Retrieve the latitude and longitude of an earthquake item."""
     # There are three coordinates, but we don't care about the third (altitude)
-    return ...
+    locations = []
+    for feature in data['features']:
+        coords = feature['geometry']['coordinates']
+        locations.append(coords)
+    return np.array(locations)
 
 
+
+# %%
+def get_place_names(data):
+    places = []
+    for feature in data['features']:
+        place = feature['properties'].get('place', 'Unknown location')
+        places.append(place)
+    return places
+
+
+
+# %%
 def get_maximum(data):
     """Get the magnitude and location of the strongest earthquake in the data."""
-    ...
+    
+    magnitude = get_magnitude(data)
+    location = get_location(data)
+    place = get_place_names(data)
+    
+    max_idx = np.argmax(magnitude)
+    
+    return magnitude[max_idx], place[max_idx]
 
 
+
+# %%
 # With all the above functions defined, we can now call them and get the result
 data = get_data()
 print(f"Loaded {count_earthquakes(data)}")
 max_magnitude, max_location = get_maximum(data)
 print(f"The strongest earthquake was at {max_location} with magnitude {max_magnitude}")
+
+# %%
