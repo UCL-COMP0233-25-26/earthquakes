@@ -95,8 +95,6 @@ def plot_number_per_year(earthquakes):
     plt.ylabel("Number of Earthquakes")
     plt.show()
 
-
-
 # Get the data we will work with
 quakes = get_data()['features']
 
