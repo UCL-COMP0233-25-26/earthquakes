@@ -62,6 +62,6 @@ data = get_data()
 print(f"Loaded {count_earthquakes(data)} earthquakes")
 get_magnitude(data)
 #print(f"The magnitudes are: {get_magnitude(data)}")
-#print(f"The locations are: {get_location(data)}")
+#print(f"The locations are: {get_location(data)}").
 max_magnitude, max_location = get_maximum(data)
 print(f"The strongest earthquake was at {max_location} with magnitude {max_magnitude}")
