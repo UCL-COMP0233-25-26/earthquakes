@@ -50,8 +50,10 @@ quakes = get_data()
 # convert to pandas df 
 features = quakes['features']
 records = [f['properties'] for f in features]
-features_df = pd.DataFrame(records)
+df = pd.DataFrame(records)
 
-plot_number_per_year(quakes)
+plot_number_per_year(df)
+plt.show()
 plt.clf()  # This clears the figure, so that we don't overlay the two plots
-plot_average_magnitude_per_year(quakes)
+plot_average_magnitude_per_year(df)
+plt.show()
