@@ -105,6 +105,34 @@ def plot_number_per_year(earthquakes):
     plt.ylabel('Number of Earthquakes')
     plt.show()
 
+def plot_average_and_number_per_year(earthquakes):
+    """Plot both the average magnitude and number of earthquakes per year."""
+    magnitudes_per_year = get_magnitudes_per_year(earthquakes)
+    years = sorted(magnitudes_per_year.keys())
+    average_magnitudes = [
+        sum(magnitudes_per_year[year]) / len(magnitudes_per_year[year])
+        for year in years
+    ]
+    counts = [len(magnitudes_per_year[year]) for year in years]
+
+    fig, ax1 = plt.subplots()
+
+    color = 'tab:blue'
+    ax1.set_xlabel('Year')
+    ax1.set_ylabel('Average Magnitude', color=color)
+    ax1.plot(years, average_magnitudes, marker='o', color=color)
+    ax1.tick_params(axis='y', labelcolor=color)
+
+    ax2 = ax1.twinx()  
+    color = 'tab:orange'
+    ax2.set_ylabel('Number of Earthquakes', color=color)
+    ax2.bar(years, counts, alpha=0.6, color=color)
+    ax2.tick_params(axis='y', labelcolor=color)
+
+    plt.title('Average Magnitude and Number of Earthquakes Per Year')
+    fig.tight_layout()
+    plt.show()
+
 
 def get_location(earthquake):
     """Retrieve the latitude and longitude of an earthquake item."""
@@ -137,6 +165,7 @@ quakes = get_data()['features']
 
 # Plot the results - this is not perfect since the x axis is shown as real
 # numbers rather than integers, which is what we would prefer!
-plot_number_per_year(quakes)
-plt.clf()  # This clears the figure, so that we don't overlay the two plots
-plot_average_magnitude_per_year(quakes)
+# plot_number_per_year(quakes)
+# plt.clf()  # This clears the figure, so that we don't overlay the two plots
+# plot_average_magnitude_per_year(quakes)
+plot_average_and_number_per_year(quakes)
