@@ -2,6 +2,7 @@ from datetime import date
 
 import matplotlib.pyplot as plt
 import requests
+import pandas as pd 
 
 def get_data():
     """Retrieve the data we will be working with."""
@@ -17,50 +18,40 @@ def get_data():
             "endtime": "2018-10-11",
             "orderby": "time-asc"}
     )
+    
+    
     return response.json()
 
 
-def get_year(earthquake):
-    """Extract the year in which an earthquake happened."""
-    timestamp = earthquake['properties']['time']
-    # The time is given in a strange-looking but commonly-used format.
-    # To understand it, we can look at the documentation of the source data:
-    # https://earthquake.usgs.gov/data/comcat/index.php#time
-    # Fortunately, Python provides a way of interpreting this timestamp:
-    # (Question for discussion: Why do we divide by 1000?)
-    year = date.fromtimestamp(timestamp/1000).year
-    return year
-
-
-def get_magnitude(earthquake):
-    """Retrive the magnitude of an earthquake item."""
-    ...
-
-
-# This is function you may want to create to break down the computations,
-# although it is not necessary. You may also change it to something different.
-def get_magnitudes_per_year(earthquakes):
-    """Retrieve the magnitudes of all the earthquakes in a given year.
-    
-    Returns a dictionary with years as keys, and lists of magnitudes as values.
-    """
-    ...
-
-
 def plot_average_magnitude_per_year(earthquakes):
-    ...
+    # Extract year from timestamp
+    earthquakes['year'] = pd.to_datetime(earthquakes['time'], unit='ms').dt.year
+    # Group by year and calculate average magnitude
+    yearly_avg = earthquakes.groupby('year')['mag'].mean().reset_index() 
+    # Plotting
+    yearly_avg.plot(x='year', y='mag', kind='bar', title='Average Magnitude per Year')
+    
+    
 
 
 def plot_number_per_year(earthquakes):
-    ...
+    # Extract year from timestamp
+    earthquakes['year'] = pd.to_datetime(earthquakes['time'], unit='ms').dt.year
+    # Group by year and count number of earthquakes
+    yearly_counts = earthquakes.groupby('year').size().reset_index(name='counts')
+    # Plotting
+    yearly_counts.plot(x='year', y='counts', kind='bar', title='Number of Earthquakes per Year')
+    
 
 
 
 # Get the data we will work with
-quakes = get_data()['features']
+quakes = get_data()
+# convert to pandas df 
+features = quakes['features']
+records = [f['properties'] for f in features]
+features_df = pd.DataFrame(records)
 
-# Plot the results - this is not perfect since the x axis is shown as real
-# numbers rather than integers, which is what we would prefer!
 plot_number_per_year(quakes)
 plt.clf()  # This clears the figure, so that we don't overlay the two plots
 plot_average_magnitude_per_year(quakes)
