@@ -1,7 +1,7 @@
-# The Python standard library includes some functionality for communicating
-# over the Internet.
+# The Python standard library includes some functionality for communicating over the Internet.
 # However, we will use a more powerful and simpler library called requests.
 # This is external library that you may need to install first.
+import json
 import requests
 
 
@@ -24,34 +24,32 @@ def get_data():
     # The response we get back is an object with several fields.
     # The actual contents we care about are in its text field:
     text = response.text
+
     # To understand the structure of this text, you may want to save it
     # to a file and open it in VS Code or a browser.
     # See the README file for more information.
-    ...
+    with open("raw_earthquakes.json", "w", encoding="utf-8") as f:
+        f.write(text)
 
     # We need to interpret the text to get values that we can work with.
     # What format is the text in? How can we load the values?
-    return ...
+    data = json.loads(text)
+    return data
 
 def count_earthquakes(data):
-    """Get the total number of earthquakes in the response."""
-    return ...
-
+    return len(data["features"])
 
 def get_magnitude(earthquake):
-    """Retrive the magnitude of an earthquake item."""
-    return ...
-
+    return earthquake["properties"]["mag"]
 
 def get_location(earthquake):
-    """Retrieve the latitude and longitude of an earthquake item."""
-    # There are three coordinates, but we don't care about the third (altitude)
-    return ...
-
+    lon, lat, _ = earthquake["geometry"]["coordinates"]
+    return (lat, lon)
 
 def get_maximum(data):
-    """Get the magnitude and location of the strongest earthquake in the data."""
-    ...
+    features = data["features"]
+    strongest = max(features, key=lambda eq: eq["properties"]["mag"] or -999)
+    return get_magnitude(strongest), get_location(strongest)
 
 
 # With all the above functions defined, we can now call them and get the result
