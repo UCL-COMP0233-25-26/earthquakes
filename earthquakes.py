@@ -18,7 +18,7 @@ def get_data():
             "maxlongitude": "1.67",
             "minlongitude": "-9.756",
             "minmagnitude": "1",
-            "endtime": "2018-10-11",
+            "endtime": "2025-10-16",
             "orderby": "time-asc"}
     )
 
@@ -68,12 +68,13 @@ def get_maximum(data):
 
 
 # With all the above functions defined, we can now call them and get the result
-data = get_data()
-print(f"Loaded {count_earthquakes(data)}")
-max_magnitude, max_location = get_maximum(data)
-if len(max_location) > 1:
-    print(f"There were {len(max_location)} earthquakes tied for the strongest at magnitude {max_magnitude}:")
-    for loc in max_location:
-        print(f" - {loc}")
-else:
-    print(f"The strongest earthquake was at {max_location} with magnitude {max_magnitude}")
+if __name__ == "__main__":    
+    data = get_data()
+    print(f"Loaded {count_earthquakes(data)}")
+    max_magnitude, max_location = get_maximum(data)
+    if len(max_location) > 1:
+        print(f"There were {len(max_location)} earthquakes tied for the strongest at magnitude {max_magnitude}:")
+        for loc in max_location:
+            print(f" - {loc}")
+    else:
+        print(f"The strongest earthquake was at {max_location} with magnitude {max_magnitude}")
