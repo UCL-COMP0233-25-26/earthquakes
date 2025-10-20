@@ -80,7 +80,7 @@ def get_magnitudes_per_year(earthquakes):
 def plot_average_magnitude_per_year(earthquakes):
     magnitudes_per_year = get_magnitudes_per_year(earthquakes)
     average_magnitudes = {year: sum(mags) / len(mags) for year, mags in magnitudes_per_year.items()}
-    plt.bar(average_magnitudes.keys(), average_magnitudes.values())
+    plt.plot(average_magnitudes.keys(), average_magnitudes.values())
     plt.title("Average Earthquake Magnitude per Year")
     plt.xlabel("Year")
     plt.ylabel("Average Magnitude")
