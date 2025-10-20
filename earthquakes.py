@@ -1,8 +1,5 @@
-# The Python standard library includes some functionality for communicating
-# over the Internet.
-# However, we will use a more powerful and simpler library called requests.
-# This is external library that you may need to install first.
 import requests
+import json
 
 
 def get_data():
@@ -23,35 +20,49 @@ def get_data():
 
     # The response we get back is an object with several fields.
     # The actual contents we care about are in its text field:
+    response.raise_for_status()
     text = response.text
     # To understand the structure of this text, you may want to save it
     # to a file and open it in VS Code or a browser.
     # See the README file for more information.
-    ...
+    # ...existing code...
 
     # We need to interpret the text to get values that we can work with.
     # What format is the text in? How can we load the values?
-    return ...
+    return json.loads(text)
 
 def count_earthquakes(data):
     """Get the total number of earthquakes in the response."""
-    return ...
+    return len(data.get("features", []))
 
 
 def get_magnitude(earthquake):
     """Retrive the magnitude of an earthquake item."""
-    return ...
+    return earthquake.get("properties", {}).get("mag")
 
 
 def get_location(earthquake):
     """Retrieve the latitude and longitude of an earthquake item."""
     # There are three coordinates, but we don't care about the third (altitude)
-    return ...
+    coords = earthquake.get("geometry", {}).get("coordinates", [])
+    if len(coords) >= 2:
+        lon, lat = coords[0], coords[1]
+        return (lat, lon)
+    return (None, None)
 
 
 def get_maximum(data):
     """Get the magnitude and location of the strongest earthquake in the data."""
-    ...
+    max_mag = None
+    max_loc = None
+    for eq in data.get("features", []):
+        mag = get_magnitude(eq)
+        if mag is None:
+            continue
+        if (max_mag is None) or (mag > max_mag):
+            max_mag = mag
+            max_loc = get_location(eq)
+    return max_mag, max_loc
 
 
 # With all the above functions defined, we can now call them and get the result
