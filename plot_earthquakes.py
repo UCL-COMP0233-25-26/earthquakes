@@ -1,8 +1,11 @@
 from datetime import date
 import requests
 import json
+import matplotlib
 import matplotlib.pyplot as plt
+matplotlib.use('Agg')  # Use a non-interactive backend
 import numpy as np
+from matplotlib.ticker import MaxNLocator
 from earthquakes import get_data, get_magnitude
 
 
@@ -46,7 +49,7 @@ def plot_average_magnitude_per_year(earthquakes):
     plt.xlabel("Year")
     plt.ylabel("Average Magnitude")
     plt.title("Average Magnitude of Earthquakes per Year")
-    plt.show()
+    #plt.show()
     plt.savefig("average_magnitude_per_year.png")
 
 
@@ -56,11 +59,15 @@ def plot_number_per_year(earthquakes):
     years = sorted(magnitudes_per_year.keys())
     number_of_earthquakes = [len(magnitudes_per_year[year]) for year in years]
     plt.bar(years, number_of_earthquakes)
+    # Ensure y-axis shows integer tick values (counts should be integers)
+    ax = plt.gca()
+    ax.yaxis.set_major_locator(MaxNLocator(integer=True))
+    # Make sure x-axis ticks are the integer years
     plt.xlabel("Year")
     plt.ylabel("Number of Earthquakes")
     plt.title("Number of Earthquakes per Year")
-    plt.show()
     plt.savefig("earthquakes_per_year.png")
+
 
 
 if __name__ == "__main__":
